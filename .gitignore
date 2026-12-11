@@ -1,0 +1,12 @@
+# 编辑器与系统文件
+.idea/
+.DS_Store
+*.swp
+
+# table-video 工作锁（运行态，不属于版本内容）
+00_本期控制/.workflow-lock/
+00_本期控制/.storage/pending.json
+
+# 变量字体缓存/临时渲染
+*.tmp
+*.log
