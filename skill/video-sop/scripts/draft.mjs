@@ -5,8 +5,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
-import { loadJSON, exists, parseTime, parseArgs, fmtTime, readableChars, csi } from './lib.mjs';
+import { loadJSON, exists, parseTime, parseArgs, fmtTime, readableChars, csi, isMain } from './lib.mjs';
 
 const SENT_SPLIT = /(?<=[。！？；!?;])|(?<=[，、,])/;
 
@@ -237,4 +236,4 @@ function main() {
   console.log('  下一步：补 scene/onscreen/action/transition/assets，再跑 review.mjs');
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) main();
+if (isMain(import.meta.url)) main();

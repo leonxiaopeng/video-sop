@@ -4,10 +4,9 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
 import {
   parseTime, fmtTime, fmtDur, loadJSON, exists, readableChars,
-  parseArgs, csi,
+  parseArgs, csi, isMain,
 } from './lib.mjs';
 
 const ASSET_STATUS = new Set(['已有', '待补', '我来做', '待确认授权', '不用']);
@@ -303,4 +302,4 @@ function main() {
   process.exit(r.errors.length ? 1 : 0);
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) main();
+if (isMain(import.meta.url)) main();

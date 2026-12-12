@@ -6,10 +6,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import { execFileSync } from 'node:child_process';
-import { pathToFileURL } from 'node:url';
 import { validate } from './validate.mjs';
 import {
-  SEG_COLORS, parseTime, fmtTime, fmtDur, esc, readableChars, parseArgs, csi,
+  SEG_COLORS, parseTime, fmtTime, fmtDur, esc, readableChars, parseArgs, csi, isMain,
 } from './lib.mjs';
 
 const THUMB_PX = 200;
@@ -568,4 +567,4 @@ function main() {
   if (result.warnings.length) console.log(csi(33, `  风险 ${result.warnings.length} 条，已列在页面底部`));
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) main();
+if (isMain(import.meta.url)) main();

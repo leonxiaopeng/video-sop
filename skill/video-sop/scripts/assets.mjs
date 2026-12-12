@@ -9,8 +9,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
-import { loadJSON, exists, parseArgs, csi } from './lib.mjs';
+import { loadJSON, exists, parseArgs, csi, isMain } from './lib.mjs';
 import { KIND_DIR, sha256, probe, listInputFiles, kindOf } from './media.mjs';
 
 const EMPTY_INDEX = { assets: [] };
@@ -299,4 +298,4 @@ function main() {
   console.log('  下一步：跑 scripts/validate.mjs，或 node scripts/studio.mjs 打开工作台。');
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) main();
+if (isMain(import.meta.url)) main();

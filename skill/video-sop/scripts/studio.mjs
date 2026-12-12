@@ -8,8 +8,8 @@ import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { fileURLToPath, pathToFileURL } from 'node:url';
-import { parseTime, parseArgs, exists, csi } from './lib.mjs';
+import { fileURLToPath } from 'node:url';
+import { parseTime, parseArgs, exists, csi, isMain } from './lib.mjs';
 import { validate } from './validate.mjs';
 import {
   readIndex, writeIndex, readSegments, reconcileIndex, adoptExternal,
@@ -403,4 +403,4 @@ async function main() {
   process.on('SIGTERM', stop);
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) main();
+if (isMain(import.meta.url)) main();

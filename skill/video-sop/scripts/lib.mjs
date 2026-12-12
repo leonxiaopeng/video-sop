@@ -1,5 +1,21 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+/**
+ * 判断当前模块是不是被 `node xxx.mjs` 直接跑起来的。
+ * 必须比较 realpath：skill 常以符号链接安装（~/.claude/skills/video-sop → 仓库），
+ * 这时 argv[1] 是链接路径、import.meta.url 是真实路径，直接字符串比较会判成「没在跑」。
+ */
+export function isMain(metaUrl) {
+  const arg = process.argv[1];
+  if (!arg) return false;
+  try {
+    return fs.realpathSync(arg) === fs.realpathSync(fileURLToPath(metaUrl));
+  } catch {
+    return false;
+  }
+}
 
 export const SEG_COLORS = ['#e05a3a', '#3a7ce0', '#d9a02b', '#3aa578', '#8a5ae0', '#d94a8a', '#4aa3b8', '#9a9a3a'];
 

@@ -257,14 +257,70 @@ node $SKILL/scripts/studio.mjs --project $PROJ --open
 
 ---
 
-## 10. 安装与运行
+## 10. 安装、更新与运行
 
 Node.js 18+；`ffprobe` / `ffmpeg` 在 `PATH`（媒体探测与视频缩略图）；macOS 的 `sips` 用于图片缩略图，没有时加 `--no-thumbs`。
 
-```bash
-# 把 skill 装进 Claude Code（或直接指向本仓库的 skill/video-sop）
-cp -R skill/video-sop ~/.claude/skills/video-sop
+### 10.1 安装
 
+skill 就是 `skill/video-sop/` 这一个目录（`SKILL.md` + `references/` + `assets/` + `scripts/`），Claude Code 从下面几处扫描：
+
+| 位置 | 作用范围 |
+| --- | --- |
+| `~/.claude/skills/video-sop/` | 当前用户，所有项目可用 |
+| `<项目>/.claude/skills/video-sop/` | 只在那个项目里可用（可以随项目提交） |
+
+**方式 A：软链接（推荐，改完即生效）**
+
+```bash
+ln -sfn "$(pwd)/skill/video-sop" ~/.claude/skills/video-sop
+# 校验
+head -4 ~/.claude/skills/video-sop/SKILL.md
+```
+
+链接指向仓库，以后 `git pull` 就是更新，不用重装。脚本要读同目录下的 `assets/studio.html`、`assets/templates/`，链接会一起生效。
+
+**方式 B：复制（想冻结某个版本时用）**
+
+```bash
+rm -rf ~/.claude/skills/video-sop
+cp -R skill/video-sop ~/.claude/skills/video-sop
+```
+
+复制之后这份是独立快照，仓库再改不会同步。
+
+**项目内安装**（只给一个项目用）：
+
+```bash
+mkdir -p .claude/skills
+cp -R /path/to/video-sop1/skill/video-sop .claude/skills/video-sop
+```
+
+目录名要和 `SKILL.md` 里的 `name: video-sop` 一致。
+
+### 10.2 更新
+
+```bash
+cd /path/to/video-sop1
+git pull
+```
+
+- 方式 A（软链接）：拉完就是最新，不用做别的。
+- 方式 B（复制）：重新执行一遍复制命令覆盖。
+- 项目内安装：把 `.claude/skills/video-sop` 换成新版本，或让项目改用软链接。
+
+装完在 Claude Code 里 `/skills`（或新开一个会话）确认 `video-sop` 在列表里、描述是你刚改的那句。文件已经改好但会话里还是旧描述，说明当前会话没重扫，重开即可。
+
+### 10.3 卸载
+
+```bash
+rm ~/.claude/skills/video-sop        # 软链接：只删链接，仓库不动
+rm -rf ~/.claude/skills/video-sop    # 复制安装：删掉那份快照
+```
+
+### 10.4 在目标项目里跑
+
+```bash
 # 在目标项目里
 node ~/.claude/skills/video-sop/scripts/init.mjs     --project $PROJ --horizontal
 node ~/.claude/skills/video-sop/scripts/assets.mjs   --project $PROJ --apply --assign work/input/归段.json
@@ -275,4 +331,4 @@ node ~/.claude/skills/video-sop/scripts/review.mjs   --project $PROJ
 node ~/.claude/skills/video-sop/scripts/studio.mjs   --project $PROJ --open
 ```
 
-工作台只绑 `127.0.0.1`，没有外网入口；不装任何依赖。`Ctrl+C` 结束，保存过的改动都已经在磁盘上。
+`$SKILL` 展开就是 `~/.claude/skills/video-sop`。工作台只绑 `127.0.0.1`，没有外网入口；不装任何依赖。`Ctrl+C` 结束，保存过的改动都已经在磁盘上。

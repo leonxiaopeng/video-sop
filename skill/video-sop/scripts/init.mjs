@@ -6,8 +6,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { pathToFileURL } from 'node:url';
-import { exists, parseArgs, csi } from './lib.mjs';
+import { exists, parseArgs, csi, isMain } from './lib.mjs';
 
 const SKILL_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const TEMPLATE_DIR = path.join(SKILL_DIR, 'assets', 'templates');
@@ -89,4 +88,4 @@ Next:
   7. Fill 03_视觉设计/脚本.json → node $SKILL/scripts/review.mjs --project ${root} → gate 2`);
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) main();
+if (isMain(import.meta.url)) main();

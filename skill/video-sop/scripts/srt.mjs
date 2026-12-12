@@ -5,8 +5,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { pathToFileURL } from 'node:url';
-import { parseTime, fmtTime, readableChars, exists, parseArgs, csi } from './lib.mjs';
+import { parseTime, fmtTime, readableChars, exists, parseArgs, csi, isMain } from './lib.mjs';
 
 const DUR_MIN = 0.5;
 const DUR_MAX = 10;
@@ -149,4 +148,4 @@ function main() {
   }
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) main();
+if (isMain(import.meta.url)) main();
