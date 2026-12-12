@@ -1,16 +1,26 @@
 # 讲解视频制作规范（video-sop）
 
-把**口播音频 + SRT + 原始素材**变成一份可逐镜审阅的讲解视频脚本。这份仓库是规范本体，可执行的部分是标准 Agent Skill：
+把**口播音频 + SRT + 原始素材**变成一份可逐镜审阅的讲解视频脚本。这份仓库是规范本体，可执行的部分是标准 Agent Skill，同时打包成 Claude Code 插件：
 
 ```text
-skill/video-sop/
-├── SKILL.md                 # 总纲：六步、两道闸门、红线
-├── references/              # 按需读：字段定义、示例、为什么有这些规则
-├── assets/templates/        # 大纲、逐字稿模板 + 工作台页面 studio.html
-└── scripts/                 # 零依赖 Node 工具（init / assets / srt / draft / validate / review / studio）
+/plugin marketplace add leonxiaopeng/video-sop
+/plugin install video-sop@video-sop
+```
+
+```text
+video-sop1/
+├── .claude-plugin/marketplace.json   # 插件市场声明（source → skill/video-sop）
+└── skill/video-sop/
+    ├── .claude-plugin/plugin.json     # 插件清单
+    ├── SKILL.md                 # 总纲：七步、两道闸门、红线
+    ├── references/              # 按需读：字段定义、示例、为什么有这些规则
+    ├── assets/templates/        # 大纲、逐字稿模板 + 工作台页面 studio.html
+    └── scripts/                 # 零依赖 Node 工具（init / assets / srt / draft / validate / review / studio）
 ```
 
 > 极简先行：三份文档 + 一份索引 + 一个工作台。**大纲过 → 脚本过 → 工作台里改 → 才谈制作。**
+
+协议 Apache-2.0，见 `LICENSE`。
 
 ---
 
