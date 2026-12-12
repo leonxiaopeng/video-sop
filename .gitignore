@@ -10,3 +10,9 @@
 # 变量字体缓存/临时渲染
 *.tmp
 *.log
+
+# 投料区：个人素材不随规范入库（只保留目录）
+work/input/audio/*
+work/input/images/*
+work/input/video/*
+!work/input/**/.gitkeep
