@@ -16,3 +16,10 @@ work/input/audio/*
 work/input/images/*
 work/input/video/*
 !work/input/**/.gitkeep
+
+# 旧版流程残留（table-video），不属于本规范
+00_本期控制/
+01_稿件/
+06_审片与QA/
+07_交付/
+08_发布素材/
