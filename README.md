@@ -261,64 +261,78 @@ node $SKILL/scripts/studio.mjs --project $PROJ --open
 
 Node.js 18+；`ffprobe` / `ffmpeg` 在 `PATH`（媒体探测与视频缩略图）；macOS 的 `sips` 用于图片缩略图，没有时加 `--no-thumbs`。
 
-### 10.1 安装
+### 10.1 安装：给别人用（推荐）
 
-skill 就是 `skill/video-sop/` 这一个目录（`SKILL.md` + `references/` + `assets/` + `scripts/`），Claude Code 从下面几处扫描：
+本仓库同时是一个 Claude Code **plugin marketplace**。别人不用克隆仓库，两条命令：
 
-| 位置 | 作用范围 |
-| --- | --- |
-| `~/.claude/skills/video-sop/` | 当前用户，所有项目可用 |
-| `<项目>/.claude/skills/video-sop/` | 只在那个项目里可用（可以随项目提交） |
+```text
+/plugin marketplace add leonxiaopeng/video-sop
+/plugin install video-sop@video-sop
+```
 
-**方式 A：软链接（推荐，改完即生效）**
+之后新开会话，`video-sop` 就在 skill 列表里。卸载：
+
+```text
+/plugin uninstall video-sop
+/plugin marketplace remove video-sop
+```
+
+命令行等价写法（CI / 脚本里用）：
+
+```bash
+claude plugin marketplace add leonxiaopeng/video-sop
+claude plugin install video-sop@video-sop
+claude plugin update video-sop          # 拉最新
+```
+
+插件装在 `~/.claude/plugins/cache/`，是**快照**：仓库更新后要跑一次 `/plugin update video-sop`。
+
+### 10.2 安装：自己开发时
+
+skill 的源目录就是 `skill/video-sop/`。开发时用软链接，改完立刻生效、不用重装：
 
 ```bash
 ln -sfn "$(pwd)/skill/video-sop" ~/.claude/skills/video-sop
-# 校验
-head -4 ~/.claude/skills/video-sop/SKILL.md
+head -4 ~/.claude/skills/video-sop/SKILL.md      # 校验
 ```
 
-链接指向仓库，以后 `git pull` 就是更新，不用重装。脚本要读同目录下的 `assets/studio.html`、`assets/templates/`，链接会一起生效。
+| 位置 | 作用范围 |
+| --- | --- |
+| `~/.claude/skills/video-sop/` | 当前用户，所有项目 |
+| `<项目>/.claude/skills/video-sop/` | 只在那个项目里（可随项目提交） |
 
-**方式 B：复制（想冻结某个版本时用）**
+也能复制（冻结某个版本，之后不再自动同步）：
 
 ```bash
 rm -rf ~/.claude/skills/video-sop
 cp -R skill/video-sop ~/.claude/skills/video-sop
 ```
 
-复制之后这份是独立快照，仓库再改不会同步。
+**注意**：软链接和插件两种装法同时存在会出现两份同名 skill。开发时二选一。
 
-**项目内安装**（只给一个项目用）：
+### 10.3 更新
 
-```bash
-mkdir -p .claude/skills
-cp -R /path/to/video-sop1/skill/video-sop .claude/skills/video-sop
+| 装法 | 更新命令 |
+| --- | --- |
+| 插件（10.1） | `/plugin update video-sop` |
+| 软链接（10.2） | `git pull`，无需其他操作 |
+| 复制安装 | 重新 `cp -R` 覆盖 |
+| 项目内安装 | 换成新版本目录，或改用软链接 |
+
+更新后新开会话生效（当前会话不会重扫描述）。确认装对了：`/skills` 里能看到 `video-sop`，或 `claude plugin details video-sop`。
+
+### 10.4 卸载
+
+```text
+/plugin uninstall video-sop          # 插件
 ```
 
-目录名要和 `SKILL.md` 里的 `name: video-sop` 一致。
-
-### 10.2 更新
-
 ```bash
-cd /path/to/video-sop1
-git pull
+rm ~/.claude/skills/video-sop        # 软链接：只删链接
+rm -rf ~/.claude/skills/video-sop    # 复制安装：删掉快照
 ```
 
-- 方式 A（软链接）：拉完就是最新，不用做别的。
-- 方式 B（复制）：重新执行一遍复制命令覆盖。
-- 项目内安装：把 `.claude/skills/video-sop` 换成新版本，或让项目改用软链接。
-
-装完在 Claude Code 里 `/skills`（或新开一个会话）确认 `video-sop` 在列表里、描述是你刚改的那句。文件已经改好但会话里还是旧描述，说明当前会话没重扫，重开即可。
-
-### 10.3 卸载
-
-```bash
-rm ~/.claude/skills/video-sop        # 软链接：只删链接，仓库不动
-rm -rf ~/.claude/skills/video-sop    # 复制安装：删掉那份快照
-```
-
-### 10.4 在目标项目里跑
+### 10.5 在目标项目里跑
 
 ```bash
 # 在目标项目里
@@ -331,4 +345,22 @@ node ~/.claude/skills/video-sop/scripts/review.mjs   --project $PROJ
 node ~/.claude/skills/video-sop/scripts/studio.mjs   --project $PROJ --open
 ```
 
-`$SKILL` 展开就是 `~/.claude/skills/video-sop`。工作台只绑 `127.0.0.1`，没有外网入口；不装任何依赖。`Ctrl+C` 结束，保存过的改动都已经在磁盘上。
+插件装法下脚本在 `~/.claude/plugins/cache/video-sop/video-sop/<版本>/scripts/`，路径不固定；让 Claude 直接用 skill 里的 `$SKILL/scripts/...` 即可，不必记绝对路径。
+
+---
+
+## 11. 发布新版本（维护者）
+
+```bash
+# 1. 改 skill/video-sop/.claude-plugin/plugin.json 的 version（语义化版本）
+# 2. 校验清单
+claude plugin validate skill/video-sop
+claude plugin validate .
+# 3. 提交、推送
+git add -A && git commit -m "feat: ..." && git push
+# 4. 打版本 tag（plugin tag 会校验 plugin.json 与市场条目一致）
+claude plugin tag skill/video-sop
+git push --tags
+```
+
+用户侧 `/plugin update video-sop` 拿到新版本。`claude plugin details video-sop` 可以看装了哪个版本。
