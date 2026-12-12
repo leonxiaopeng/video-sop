@@ -98,6 +98,53 @@ The first attempt wrote a transcript over 100 lines including silence detection 
 and six disputed words. Anything that belongs in the script (`note`) or the review page (silences,
 reading speed) should not be duplicated in the transcript.
 
+## Workbench vs review page
+
+Two pages read the same `脚本.json`; they are not interchangeable.
+
+| | `审阅.html`（review.mjs） | 工作台（studio.mjs） |
+| --- | --- | --- |
+| Purpose | Freeze a snapshot for gate two | Edit the script in place |
+| Writes | Nothing | `脚本.json`, `索引.json`, moves asset files |
+| Lifetime | Regenerate after every script change | Long-running local server, `Cmd+S` saves |
+| Assets | Thumbnails baked in as base64 | Real previews streamed from `04_素材/` |
+| Risks | Static list | Same `validate.mjs` output, refreshed after save |
+
+The review page is the "look at it and say yes" artifact. The workbench is the "let me fix S04 myself" artifact. Both are derived views; `脚本.json` stays the only source.
+
+## Why the workbench saves into the project directory
+
+The user asked to manage video generation as an engineering project: assets prepared, storyboard designed, motion intent written — all on disk, before any animation exists. A browser editor that only keeps state in the page would recreate the drift problem this workflow exists to prevent. So save is defined as a write-through:
+
+1. Merge the page state into `脚本.json` (only fields in the schema; unknown keys are dropped).
+2. Merge asset edits into `索引.json`.
+3. `reconcileIndex()` moves any file whose `seg` changed, and promotes `待补`/`我来做`/`待确认授权` to `已有` when the file now exists.
+4. Append one line to `changes`, e.g. `工作台：改了 镜头 S04；素材 M02`.
+
+Because step 3 re-homes files, a user dragging M02 from `公共` to `D01` in the inspector ends up with the file physically under `04_素材/D01_*/`, which is what the validator demands.
+
+## Feeding rendered assets back in (反哺)
+
+The better model that renders animation produces files, not script edits. Those files come back through the asset directory, never through the script:
+
+```text
+better model ──writes──> 04_素材/<Dxx_段>/<图片|视频|音频>/<名字>.mp4
+                                │
+              assets.mjs --apply  or  工作台「收编外部文件」
+                                ▼
+                    索引.json: M07 已有  外部产出，自动登记
+                                ▼
+                    脚本.json 的 shots[].assets 引用 M07
+```
+
+Rules that keep this safe:
+
+- The workbench only adopts files under `04_素材/`, inside a `<段>/<类型>/` folder. Anything at the top level or in unknown folders is ignored.
+- A file that already matches an index entry (by relative path) is not adopted twice.
+- An asset whose `status` was `待补` becomes `已有` automatically once its file exists — no manual status flipping, no fake completion.
+- If the external model produces a file for a different segment, put it in that segment's folder; `reconcileIndex` will align the index to the disk, not the other way around.
+- Adopted assets still have to be referenced by a shot before validation passes (rule 5), so adopting a file never silently changes the storyboard.
+
 ## Review page reading guide
 
 | Page element | What it tells you |
