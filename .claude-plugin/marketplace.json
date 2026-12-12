@@ -10,7 +10,7 @@
       "source": "./skill/video-sop",
       "description": "把口播音频 + SRT + 原始素材变成可逐镜审阅的讲解视频脚本，并开本地工作台边看边改。不写动画实现，不渲染成片。",
       "category": "productivity",
-      "tags": ["video", "storyboard", "script", "storyboard", "workbench"]
+      "tags": ["video", "storyboard", "script", "workbench"]
     }
   ]
 }
