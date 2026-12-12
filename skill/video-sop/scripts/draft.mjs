@@ -82,12 +82,13 @@ function main() {
   // 片长以实测旁白音频为准；没有音频信息时退回 SRT/段落表的较大值，并提醒。
   let durationSec = null;
   let durationSource = '';
+  let audioAssetId = null;
   const indexPath = path.join(root, '04_素材', '索引.json');
   if (exists(indexPath)) {
     try {
       const idx = loadJSON(indexPath);
       const audio = (idx.assets || []).find((a) => a.kind === 'audio' && Number.isFinite(a.duration));
-      if (audio) { durationSec = audio.duration; durationSource = `音频 ${audio.id}`; }
+      if (audio) { durationSec = audio.duration; durationSource = `音频 ${audio.id}`; audioAssetId = audio.id; }
     } catch {}
   }
   if (!Number.isFinite(durationSec)) {
@@ -201,7 +202,7 @@ function main() {
       height: prev?.project?.height ?? 1080,
       fps: prev?.project?.fps ?? 30,
       duration: fmtTime(durationSec),
-      audio: prev?.project?.audio ?? null,
+      audio: prev?.project?.audio ?? audioAssetId,
       bgm: prev?.project?.bgm ?? { present: false, note: '' },
     },
     segments: segs,
